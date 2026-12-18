@@ -1,0 +1,59 @@
+name: Security
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Identify workflow and infrastructure files
+        id: files
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ -z "$BASE" ]] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null ||
+             ! git diff --quiet "$BASE" HEAD -- .github/workflows; then
+            if [[ -n "$(git ls-files '.github/workflows/*.yml' '.github/workflows/*.yaml')" ]]; then
+              echo workflows=true >> "$GITHUB_OUTPUT"
+            fi
+          fi
+          git ls-files > "$RUNNER_TEMP/files"
+          if grep -Eq '\.(tf|tofu)(\.json)?$' "$RUNNER_TEMP/files"; then
+            echo tofu=true >> "$GITHUB_OUTPUT"
+          fi
+      - name: Gitleaks (full history, redacted)
+        run: |
+          curl -fsSL --retry 3 https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o "$RUNNER_TEMP/leaks.tgz"
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $RUNNER_TEMP/leaks.tgz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/leaks.tgz" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git --redact=100 --no-banner --log-opts=HEAD .
+      - name: actionlint (changed workflows or manual run)
+        if: always() && steps.files.outputs.workflows == 'true'
+        run: |
+          curl -fsSL --retry 3 https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz -o "$RUNNER_TEMP/lint.tgz"
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $RUNNER_TEMP/lint.tgz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/lint.tgz" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint"
+      - name: Checkov (OpenTofu and Terraform)
+        if: always() && steps.files.outputs.tofu == 'true'
+        run: |
+          if grep -Eq '\.tofu(\.json)?$' "$RUNNER_TEMP/files"; then
+            echo "::error::Use .tf files so Checkov can inspect all OpenTofu code."
+            exit 1
+          fi
+          python3 -m venv "$RUNNER_TEMP/venv"
+          source "$RUNNER_TEMP/venv/bin/activate"
+          python -m pip install -q checkov==3.4.15
+          checkov -d . --framework terraform --skip-download --compact
