@@ -1,0 +1,29 @@
+name: Bug
+description: Report broken behavior
+type: Bug
+projects:
+- TheBananaBoiz/1
+body:
+- type: markdown
+  attributes:
+    value: Keep credentials and sensitive reports out of this form.
+- type: textarea
+  id: field0
+  attributes:
+    label: Steps to reproduce
+  validations:
+    required: true
+- type: textarea
+  id: field1
+  attributes:
+    label: Expected behavior
+  validations:
+    required: true
+- type: textarea
+  id: field2
+  attributes:
+    label: Actual behavior and environment
+  validations:
+    required: true
+labels:
+- bug

@@ -1,0 +1,29 @@
+name: Epic
+description: Coordinate several issues around one outcome
+type: Epic
+projects:
+- TheBananaBoiz/1
+body:
+- type: markdown
+  attributes:
+    value: Keep credentials and sensitive reports out of this form.
+- type: textarea
+  id: field0
+  attributes:
+    label: Goal and scope
+  validations:
+    required: true
+- type: textarea
+  id: field1
+  attributes:
+    label: Related work or proposed sub-issues
+  validations:
+    required: true
+- type: textarea
+  id: field2
+  attributes:
+    label: Completion criteria
+  validations:
+    required: true
+labels:
+- epic

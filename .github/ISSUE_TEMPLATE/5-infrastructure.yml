@@ -1,0 +1,29 @@
+name: Infrastructure
+description: Request DNS, hosting, or configuration changes
+type: Infrastructure
+projects:
+- TheBananaBoiz/1
+body:
+- type: markdown
+  attributes:
+    value: Keep credentials and sensitive reports out of this form.
+- type: textarea
+  id: field0
+  attributes:
+    label: Domain or service and owner
+  validations:
+    required: true
+- type: textarea
+  id: field1
+  attributes:
+    label: Current and desired configuration
+  validations:
+    required: true
+- type: textarea
+  id: field2
+  attributes:
+    label: Verification and rollback
+  validations:
+    required: true
+labels:
+- infrastructure

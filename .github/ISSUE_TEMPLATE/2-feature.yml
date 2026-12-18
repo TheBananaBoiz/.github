@@ -1,0 +1,29 @@
+name: Feature
+description: Propose a user-facing improvement
+type: Feature
+projects:
+- TheBananaBoiz/1
+body:
+- type: markdown
+  attributes:
+    value: Keep credentials and sensitive reports out of this form.
+- type: textarea
+  id: field0
+  attributes:
+    label: Who needs this and why?
+  validations:
+    required: true
+- type: textarea
+  id: field1
+  attributes:
+    label: What should change?
+  validations:
+    required: true
+- type: textarea
+  id: field2
+  attributes:
+    label: How will we know it works?
+  validations:
+    required: true
+labels:
+- enhancement

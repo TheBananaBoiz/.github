@@ -1,0 +1,23 @@
+name: Maintenance
+description: Plan upkeep or dependency changes
+type: Maintenance
+projects:
+- TheBananaBoiz/1
+body:
+- type: markdown
+  attributes:
+    value: Keep credentials and sensitive reports out of this form.
+- type: textarea
+  id: field0
+  attributes:
+    label: What needs attention?
+  validations:
+    required: true
+- type: textarea
+  id: field1
+  attributes:
+    label: Verification and rollback
+  validations:
+    required: true
+labels:
+- maintenance

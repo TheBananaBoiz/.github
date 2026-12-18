@@ -1,0 +1,21 @@
+name: Task
+description: Track a concrete piece of work
+type: Task
+projects:
+- TheBananaBoiz/1
+body:
+- type: markdown
+  attributes:
+    value: Keep credentials and sensitive reports out of this form.
+- type: textarea
+  id: field0
+  attributes:
+    label: Outcome
+  validations:
+    required: true
+- type: textarea
+  id: field1
+  attributes:
+    label: Completion checklist
+  validations:
+    required: true
